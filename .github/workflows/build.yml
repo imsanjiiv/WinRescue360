@@ -1,0 +1,26 @@
+name: Build and test Windows preview
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - run: go test ./...
+      - run: go vet -unsafeptr=false ./...
+      - run: go build -trimpath -ldflags '-H=windowsgui' -o WinRescue360.exe .
+      - shell: pwsh
+        run: |
+          $hash = (Get-FileHash WinRescue360.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  WinRescue360.exe" | Set-Content -Encoding ascii SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinRescue360-Windows-x64
+          path: |
+            WinRescue360.exe
+            SHA256SUMS.txt

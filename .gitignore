@@ -1,0 +1,8 @@
+*.exe
+*.test
+*.log
+/dist/
+/reports/
+__pycache__/
+.venv/
+.DS_Store
